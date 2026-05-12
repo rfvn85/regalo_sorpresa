@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión: GHOA</title>
+    <style>
+        :root { --gold: #d4af37; --dark: #0d0d0d; }
+        body { font-family: 'Inter', -apple-system, sans-serif; background-color: var(--dark); color: white; text-align: center; margin: 0; padding: 20px; overflow-x: hidden; }
+        .card { background: #1a1a1a; padding: 30px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.8); max-width: 400px; margin: 40px auto; border: 1px solid #333; position: relative; }
+        h1 { color: var(--gold); font-size: 1.6rem; margin-bottom: 20px; }
+        p { line-height: 1.6; font-size: 1rem; color: #ccc; }
+        input { width: 85%; padding: 12px; border-radius: 10px; border: 1px solid #444; background: #000; color: white; margin: 20px 0; font-size: 1rem; text-align: center; }
+        button { background: var(--gold); color: black; border: none; padding: 12px 30px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 1rem; transition: 0.3s; width: 80%; }
+        button:hover { background: #f1c40f; transform: scale(1.02); }
+        .hidden { display: none; }
+        .error { color: #ff4757; font-size: 0.9rem; margin-top: 10px; font-weight: bold; }
+
+        /* Rasca y Gana */
+        .canvas-wrapper { position: relative; width: 320px; height: 320px; margin: 20px auto; border-radius: 15px; overflow: hidden; border: 2px solid var(--gold); }
+        canvas { position: absolute; top: 0; left: 0; z-index: 10; cursor: crosshair; touch-action: none; }
+        .prize-content { width: 320px; height: 320px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; position: absolute; top: 0; left: 0; z-index: 1; padding: 20px; box-sizing: border-box; }
+        
+        .ghoa-logo { font-family: 'Serif', serif; font-size: 2.5rem; font-weight: bold; color: #1a1a1a; margin-bottom: 5px; letter-spacing: 4px; }
+        .ghoa-sub { color: var(--gold); font-weight: bold; font-size: 0.9rem; border-top: 1px solid #ddd; padding-top: 5px; margin-bottom: 20px; }
+        .ticket-text { color: #1a1a1a; font-size: 1.1rem; font-weight: bold; line-height: 1.4; border: 2px dashed var(--gold); padding: 15px; background: #fafafa; }
+        
+        #final-msg { margin-top: 20px; color: var(--gold); font-weight: bold; animation: fade 2s infinite; }
+        @keyframes fade { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+    </style>
+</head>
+<body>
+
+    <div id="level1" class="card">
+        <h1>🔍 Reto 1</h1>
+        <p>"Soy el más alto de España y mi luz guía a Chipiona desde 1867. ¿Quién soy?"</p>
+        <input type="text" id="ans1" placeholder="Respuesta...">
+        <button onclick="check1()">Continuar</button>
+        <div id="err1" class="error"></div>
+    </div>
+
+    <div id="level2" class="card hidden">
+        <h1>🍷 Reto 2</h1>
+        <p>"Vino de color oro, nacido entre albarizas, que en Chipiona y Sanlúcar refresca con la brisa. ¿Qué soy?"</p>
+        <input type="text" id="ans2" placeholder="Respuesta...">
+        <button onclick="check2()">Desbloquear</button>
+        <div id="err2" class="error"></div>
+    </div>
+
+    <div id="levelFinal" class="card hidden">
+        <h1>🎁 ¡Misión Cumplida!</h1>
+        <p>Limpia el plato para ver tu regalo:</p>
+        <div class="canvas-wrapper">
+            <div class="prize-content">
+                <div class="ghoa-logo">GHOA</div>
+                <div class="ghoa-sub">CHIPIONA</div>
+                <div class="ticket-text">
+                    VALE POR UNA CENA<br>PARA EL SÁBADO
+                </div>
+            </div>
+            <canvas id="scratchCanvas" width="320" height="320"></canvas>
+        </div>
+        <p id="final-msg" class="hidden">¡Nos vemos este sábado!</p>
+    </div>
+
+    <script>
+        function check1() {
+            const v = document.getElementById('ans1').value.toLowerCase();
+            if(v.includes('faro')) {
+                document.getElementById('level1').classList.add('hidden');
+                document.getElementById('level2').classList.remove('hidden');
+            } else { document.getElementById('err1').innerText = "¡Casi! Es un monumento muy alto..."; }
+        }
+
+        function check2() {
+            const v = document.getElementById('ans2').value.toLowerCase();
+            if(v.includes('manzanilla') || v.includes('vino')) {
+                document.getElementById('level2').classList.add('hidden');
+                document.getElementById('levelFinal').classList.remove('hidden');
+                initScratch();
+            } else { document.getElementById('err2').innerText = "¡No! Es el vino típico de aquí..."; }
+        }
+
+        function initScratch() {
+            const canvas = document.getElementById('scratchCanvas');
+            const ctx = canvas.getContext('2d');
+            let isDrawing = false;
+
+            // Capa gris
+            ctx.fillStyle = '#888';
+            ctx.fillRect(0, 0, 320, 320);
+            ctx.fillStyle = '#fff';
+            ctx.font = "bold 18px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("RASCA AQUÍ", 160, 160);
+
+            function scratch(e) {
+                if (!isDrawing) return;
+                const rect = canvas.getBoundingClientRect();
+                const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
+                const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top;
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath();
+                ctx.arc(x, y, 30, 0, Math.PI * 2);
+                ctx.fill();
+                document.getElementById('final-msg').classList.remove('hidden');
+            }
+
+            canvas.addEventListener('mousedown', () => isDrawing = true);
+            canvas.addEventListener('mouseup', () => isDrawing = false);
+            canvas.addEventListener('mousemove', scratch);
+            canvas.addEventListener('touchstart', (e) => { isDrawing = true; scratch(e); });
+            canvas.addEventListener('touchend', () => isDrawing = false);
+            canvas.addEventListener('touchmove', (e) => { e.preventDefault(); scratch(e); });
+        }
+    </script>
+</body>
+</html>
